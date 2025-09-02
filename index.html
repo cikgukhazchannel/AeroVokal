@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en" >
+<head>
+  <meta charset="UTF-8">
+  <title>AeroVokal</title>
+  
+
+</head>
+<body>
+<!-- partial:index.partial.html -->
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dasboard Interaktif AERO-VOKAL</title>
+    <style>
+        /* --- Import Fon dari Google Fonts --- */
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+
+        /* --- Gaya Asas & Pembolehubah Warna --- */
+        :root {
+            --bg-color: #f0f4f8;
+            --card-bg-color: #ffffff;
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --text-color: #34495e;
+            --border-color: #dfe4ea;
+            --shadow-light: 0 4px 15px rgba(0, 0, 0, 0.08);
+            --shadow-strong: 0 6px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* --- Kontainer Utama --- */
+        .dashboard-container {
+            width: 100%;
+            max-width: 1200px;
+            background-color: var(--card-bg-color);
+            border-radius: 20px;
+            box-shadow: var(--shadow-strong);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- Bahagian Header --- */
+        header {
+            background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+            color: white;
+            padding: 20px 30px;
+            text-align: center;
+            border-bottom: 5px solid var(--accent-color);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.2em;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        header p {
+            margin: 5px 0 0;
+            opacity: 0.9;
+        }
+
+        /* --- Bahagian Utama --- */
+        main {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 20px;
+            gap: 20px;
+        }
+
+        /* --- Panel Kawalan & Visualisasi --- */
+        .visualization-panel {
+            flex: 2;
+            min-width: 300px;
+            background-color: #fdfdfd;
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: var(--shadow-light);
+            transition: all 0.3s ease;
+        }
+
+        .view-toggle {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+            background-color: var(--bg-color);
+            border-radius: 10px;
+            padding: 5px;
+        }
+
+        .toggle-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background-color: transparent;
+            color: var(--text-color);
+            font-weight: 600;
+            font-size: 1em;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-btn.active {
+            background-color: var(--secondary-color);
+            color: white;
+            box-shadow: 0 2px 5px rgba(52, 152, 219, 0.4);
+        }
+
+        .diagram-container {
+            position: relative;
+            width: 100%;
+            max-width: 550px;
+            margin: 0 auto;
+            aspect-ratio: 4 / 3;
+        }
+
+        .diagram-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            visibility: hidden;
+        }
+
+        .diagram-svg.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        /* --- Gaya Umum untuk Titik & Label Vokal --- */
+        .vowel-point {
+            fill: var(--secondary-color);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .vowel-point:hover, .vowel-point.selected {
+            fill: var(--accent-color);
+            stroke: var(--primary-color);
+            stroke-width: 2px;
+            r: 12;
+        }
+        .vowel-label {
+            font-size: 1.5em;
+            font-weight: 600;
+            fill: var(--primary-color);
+            pointer-events: none;
+        }
+        
+        /* Gaya untuk LINGUISTIK */
+        #linguistic-view .trapezoid-shape { fill: none; stroke: var(--border-color); stroke-width: 3; }
+        #linguistic-view .trapezoid-line { stroke: var(--border-color); stroke-width: 2; stroke-dasharray: 4; }
+        #linguistic-view .vowel-point { r: 10; }
+        #linguistic-view .vowel-point:hover, #linguistic-view .vowel-point.selected { r: 12; }
+
+        /* Gaya untuk ANATOMI */
+        #anatomy-view .vocal-tract-outline { fill: #f8f9fa; stroke: #bdc3c7; stroke-width: 2; }
+        #anatomy-view .tongue-shape { 
+            fill: #f1a9a0; /* Warna seakan-akan lidah */
+            stroke: #c0392b; 
+            stroke-width: 3; 
+            transition: d 0.4s cubic-bezier(0.65, 0, 0.35, 1);
+        }
+        #anatomy-view .anatomy-label { font-size: 10px; fill: #7f8c8d; font-family: sans-serif; }
+        #anatomy-view .vowel-point { r: 10; fill-opacity: 0.2; }
+        #anatomy-view .vowel-label { font-size: 1.2em; }
+
+
+        /* --- Panel Maklumat --- */
+        .info-panel { flex: 1; min-width: 280px; background-color: #fdfdfd; border: 1px solid var(--border-color); border-radius: 15px; padding: 20px; box-shadow: var(--shadow-light); display: flex; flex-direction: column; }
+        #info-content { text-align: center; }
+        .placeholder { color: #95a5a6; font-style: italic; display: flex; justify-content: center; align-items: center; height: 100%; font-size: 1.1em; }
+        #vowel-symbol { font-size: 4em; font-weight: bold; color: var(--accent-color); margin: 0; }
+        #vowel-description { font-size: 1.3em; font-weight: 600; color: var(--secondary-color); margin: 10px 0; }
+        .info-section { background-color: var(--bg-color); border-radius: 10px; padding: 15px; margin-top: 20px; text-align: left; }
+        .info-section h3 { margin-top: 0; margin-bottom: 10px; color: var(--primary-color); border-bottom: 2px solid var(--border-color); padding-bottom: 5px; }
+        .info-section ul { list-style: none; padding: 0; margin: 0; }
+        .info-section li { margin-bottom: 8px; position: relative; padding-left: 20px; }
+        .info-section li::before { content: '✓'; color: var(--secondary-color); position: absolute; left: 0; font-weight: bold; }
+
+        /* --- Footer --- */
+        footer { text-align: center; padding: 15px; background-color: var(--bg-color); color: #7f8c8d; font-size: 0.9em; border-top: 1px solid var(--border-color); }
+
+        /* --- Reka Bentuk Responsif --- */
+        @media (max-width: 900px) { main { flex-direction: column; } header h1 { font-size: 1.8em; } }
+        @media (max-width: 480px) { body { padding: 10px; } header { padding: 15px; } header h1 { font-size: 1.5em; } .toggle-btn { font-size: 0.9em; } }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-container">
+        <header>
+            <h1>AERO-VOKAL</h1>
+            <p>Dasbor Inovasi Digital untuk Visualisasi Vokal</p>
+        </header>
+
+        <main>
+            <div class="visualization-panel">
+                <div class="view-toggle">
+                    <button id="btn-linguistic" class="toggle-btn active">Versi Linguistik</button>
+                    <button id="btn-anatomy" class="toggle-btn">Versi Anatomi</button>
+                </div>
+                <div class="diagram-container">
+                    <!-- Versi Linguistik (Carta Trapezoid) -->
+                    <svg id="linguistic-view" class="diagram-svg active" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet">
+                        <path class="trapezoid-shape" d="M50 50 L350 50 L300 250 L100 250 Z" />
+                        <line class="trapezoid-line" x1="67" y1="117" x2="333" y2="117" /><line class="trapezoid-line" x1="83" y1="183" x2="317" y2="183" /><path class="trapezoid-line" d="M175 50 L200 150 L225 50" />
+                        <g class="vowel-group" data-vowel="i"><circle class="vowel-point" cx="50" cy="50" /><text class="vowel-label" x="30" y="55">[i]</text></g>
+                        <g class="vowel-group" data-vowel="e"><circle class="vowel-point" cx="67" cy="117" /><text class="vowel-label" x="47" y="122">[e]</text></g>
+                        <g class="vowel-group" data-vowel="ɛ"><circle class="vowel-point" cx="83" cy="183" /><text class="vowel-label" x="63" y="188">[ɛ]</text></g>
+                        <g class="vowel-group" data-vowel="a"><circle class="vowel-point" cx="100" cy="250" /><text class="vowel-label" x="80" y="255">[a]</text></g>
+                        <g class="vowel-group" data-vowel="ə"><circle class="vowel-point" cx="200" cy="150" /><text class="vowel-label" x="195" y="140">[ə]</text></g>
+                        <g class="vowel-group" data-vowel="u"><circle class="vowel-point" cx="350" cy="50" /><text class="vowel-label" x="360" y="55">[u]</text></g>
+                        <g class="vowel-group" data-vowel="o"><circle class="vowel-point" cx="333" cy="117" /><text class="vowel-label" x="343" y="122">[o]</text></g>
+                        <g class="vowel-group" data-vowel="ɔ"><circle class="vowel-point" cx="317" cy="183" /><text class="vowel-label" x="327" y="188">[ɔ]</text></g>
+                    </svg>
+                    
+                    <!-- Versi Anatomi (Keratan Rentas Lidah) - DIPERBAIKI -->
+                    <svg id="anatomy-view" class="diagram-svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet">
+                        <!-- Latar belakang rongga mulut -->
+                        <path class="vocal-tract-outline" d="M110,260 C180,290 280,280 350,250 L 350,220 C 310,240 200,250 120,240 L 110,260 Z" />
+                        <path class="vocal-tract-outline" d="M350,50 C300,40 200,50 150,80 C100,110 50,110 30,100 L 30,70 C60,80 100,80 150,50 C200,20 280,10 350,30 L 350, 50 Z" />
+                        <rect class="vocal-tract-outline" x="350" y="30" width="30" height="220" />
+                        <path class="vocal-tract-outline" d="M380,120 C390,120 395,125 395,135 S 390,150 380,150" />
+                        <path class="vocal-tract-outline" d="M380,160 C395,165 395,175 380,180" />
+
+                        <!-- Lidah Dinamik -->
+                        <path id="tongue-anatomy" class="tongue-shape" d="M120,240 Q 250,250 340,150" />
+
+                        <!-- Label Anatomi -->
+                        <text class="anatomy-label" x="180" y="45">Lelangit Keras</text>
+                        <text class="anatomy-label" x="280" y="35">Lelangit Lembut</text>
+                        <text class="anatomy-label" x="360" y="110">Gigi</text>
+                        <text class="anatomy-label" x="335" y="165">Bibir</text>
+                        
+                        <!-- Titik Vokal Interaktif pada Rajah Anatomi -->
+                        <g class="vowel-group" data-vowel="i"><circle class="vowel-point" cx="180" cy="110" r="15"/><text class="vowel-label" x="174" y="116">[i]</text></g>
+                        <g class="vowel-group" data-vowel="e"><circle class="vowel-point" cx="200" cy="150" r="15"/><text class="vowel-label" x="194" y="156">[e]</text></g>
+                        <g class="vowel-group" data-vowel="ɛ"><circle class="vowel-point" cx="220" cy="190" r="15"/><text class="vowel-label" x="214" y="196">[ɛ]</text></g>
+                        <g class="vowel-group" data-vowel="a"><circle class="vowel-point" cx="240" cy="230" r="15"/><text class="vowel-label" x="234" y="236">[a]</text></g>
+                        <g class="vowel-group" data-vowel="ə"><circle class="vowel-point" cx="250" cy="170" r="15"/><text class="vowel-label" x="244" y="176">[ə]</text></g>
+                        <g class="vowel-group" data-vowel="u"><circle class="vowel-point" cx="310" cy="110" r="15"/><text class="vowel-label" x="304" y="116">[u]</text></g>
+                        <g class="vowel-group" data-vowel="o"><circle class="vowel-point" cx="300" cy="150" r="15"/><text class="vowel-label" x="294" y="156">[o]</text></g>
+                        <g class="vowel-group" data-vowel="ɔ"><circle class="vowel-point" cx="290" cy="190" r="15"/><text class="vowel-label" x="284" y="196">[ɔ]</text></g>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="info-panel">
+                <div id="info-content">
+                    <div class="placeholder"><p>Klik pada simbol vokal di sebelah kiri untuk memaparkan maklumat.</p></div>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>Dibangunkan sebagai Alat Bantuan Pembelajaran Digital | Inovasi dalam Pendidikan Bahasa</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const vowelData = {
+                'i': { symbol: '[i]', description: 'Vokal Depan Sempit', details: ['Lidah diangkat tinggi ke arah lelangit keras.', 'Bibir dalam keadaan terhampar.', 'Ruang mulut sangat sempit.'], contoh: ['ikan', 'gigi', 'pipi'], tonguePath: 'M120,240 C 160,140 220,90 340,150' },
+                'e': { symbol: '[e]', description: 'Vokal Depan Separuh Sempit', details: ['Lidah diangkat ke hadapan, lebih rendah dari [i].', 'Bibir terhampar.', 'Ruang mulut lebih luas dari [i].'], contoh: ['ekor', 'sate', 'leher'], tonguePath: 'M120,240 C 170,180 230,130 340,150' },
+                'ɛ': { symbol: '[ɛ]', description: 'Vokal Depan Separuh Luas', details: ['Lidah diturunkan lebih rendah berbanding [e].', 'Bibir dalam keadaan neutral.', 'Sering digunakan dalam dialek atau kata pinjaman.'], contoh: ['gelap (dialek)', 'pamer', 'estet'], tonguePath: 'M120,240 C 180,220 240,180 340,160' },
+                'a': { symbol: '[a]', description: 'Vokal Depan Luas', details: ['Lidah berada dalam kedudukan paling rendah dan mendatar.', 'Bibir dalam keadaan neutral.', 'Ruang mulut paling luas.'], contoh: ['apa', 'lama', 'saya'], tonguePath: 'M120,240 C 190,250 250,230 340,180' },
+                'u': { symbol: '[u]', description: 'Vokal Belakang Sempit', details: ['Bahagian belakang lidah diangkat tinggi ke arah lelangit lembut.', 'Bibir dibundarkan.', 'Ruang di belakang mulut sempit.'], contoh: ['ular', 'buku', 'susu'], tonguePath: 'M120,240 C 180,250 250,110 340,150' },
+                'o': { symbol: '[o]', description: 'Vokal Belakang Separuh Sempit', details: ['Belakang lidah diangkat, lebih rendah dari [u].', 'Bibir dibundarkan.', 'Ruang mulut lebih luas dari [u].'], contoh: ['obor', 'soto', 'kilo'], tonguePath: 'M120,240 C 170,250 260,140 340,160' },
+                'ɔ': { symbol: '[ɔ]', description: 'Vokal Belakang Separuh Luas', details: ['Belakang lidah lebih rendah berbanding [o].', 'Bibir dibundarkan tetapi kurang tegang.', 'Sering ditemui dalam kata pinjaman.'], contoh: ['oren', 'kos', 'sosial'], tonguePath: 'M120,240 C 160,250 270,180 340,170' },
+                'ə': { symbol: '[ə]', description: 'Vokal Tengah', details: ['Lidah berada di bahagian tengah rongga mulut.', 'Bibir dalam keadaan santai (neutral).', 'Juga dikenali sebagai "schwa".'], contoh: ['emas', 'kena', 'lembu'], tonguePath: 'M120,240 C 180,230 250,170 340,160' }
+            };
+
+            const linguisticView = document.getElementById('linguistic-view');
+            const anatomyView = document.getElementById('anatomy-view');
+            const btnLinguistic = document.getElementById('btn-linguistic');
+            const btnAnatomy = document.getElementById('btn-anatomy');
+            const infoContent = document.getElementById('info-content');
+            const tongueAnatomy = document.getElementById('tongue-anatomy');
+            const allVowelGroups = document.querySelectorAll('.vowel-group');
+            let activeVowel = null;
+
+            function switchView(view) {
+                if (view === 'linguistic') {
+                    linguisticView.classList.add('active');
+                    anatomyView.classList.remove('active');
+                    btnLinguistic.classList.add('active');
+                    btnAnatomy.classList.remove('active');
+                } else {
+                    linguisticView.classList.remove('active');
+                    anatomyView.classList.add('active');
+                    btnLinguistic.classList.remove('active');
+                    btnAnatomy.classList.add('active');
+                }
+            }
+
+            btnLinguistic.addEventListener('click', () => switchView('linguistic'));
+            btnAnatomy.addEventListener('click', () => switchView('anatomy'));
+
+            function updateInfoPanel(vowel) {
+                const data = vowelData[vowel];
+                if (!data) return;
+                infoContent.innerHTML = `
+                    <h2 id="vowel-symbol">${data.symbol}</h2>
+                    <p id="vowel-description">${data.description}</p>
+                    <div class="info-section">
+                        <h3>Ciri-ciri Artikulasi</h3>
+                        <ul>${data.details.map(detail => `<li>${detail}</li>`).join('')}</ul>
+                    </div>
+                    <div class="info-section">
+                        <h3>Contoh Perkataan</h3>
+                        <p>${data.contoh.join(', ')}</p>
+                    </div>`;
+            }
+
+            function updateVisualization(vowel) {
+                const data = vowelData[vowel];
+                if (!data) return;
+                
+                // Kemas kini kedudukan lidah pada rajah anatomi
+                tongueAnatomy.setAttribute('d', data.tonguePath);
+
+                // Serlahkan titik vokal yang aktif dalam KEDUA-DUA paparan
+                document.querySelectorAll('.vowel-point').forEach(p => p.classList.remove('selected'));
+                document.querySelectorAll(`.vowel-group[data-vowel="${vowel}"] .vowel-point`).forEach(p => p.classList.add('selected'));
+            }
+            
+            allVowelGroups.forEach(group => {
+                group.addEventListener('click', () => {
+                    const vowel = group.dataset.vowel;
+                    activeVowel = vowel;
+                    updateInfoPanel(vowel);
+                    updateVisualization(vowel);
+                });
+            });
+            
+            // Set keadaan awal pada vokal [a]
+            const initialVowel = 'a';
+            activeVowel = initialVowel;
+            updateInfoPanel(initialVowel);
+            updateVisualization(initialVowel);
+        });
+    </script>
+</body>
+</html>
+<!-- partial -->
+  
+</body>
+</html>
